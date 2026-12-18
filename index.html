@@ -1,0 +1,594 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TO DOリスト</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 15px;
+      min-height: 100vh;
+      font-family: "Arial", "Meiryo", sans-serif;
+      transition: background-color 0.5s;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 30px;
+      background: #fff;
+      border-radius: 25px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      text-align: center;
+      color: #665b70;
+      margin-top: 0;
+      margin-bottom: 25px;
+      font-size: 30px;
+    }
+
+    .today-area {
+      padding: 18px;
+      margin-bottom: 25px;
+      background: #fff4d9;
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .today-area h2 {
+      margin: 0 0 10px;
+      color: #806b4b;
+      font-size: 21px;
+    }
+
+    .today-area p {
+      margin: 8px 0;
+      color: #76654e;
+    }
+
+    #anniversary {
+      display: inline-block;
+      margin: 8px 0;
+      padding: 10px 18px;
+      background: #fff;
+      border-radius: 15px;
+      color: #a27645;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .anniversary-toggle {
+      display: block;
+      margin: 10px auto 0;
+      padding: 8px 15px;
+      background: #f6dfb9;
+      color: #806b4b;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    .anniversary-toggle:hover {
+      background: #f1d4a5;
+    }
+
+    #anniversary-list {
+      display: none;
+      list-style: none;
+      padding: 0;
+      margin: 15px 0 0;
+      text-align: left;
+    }
+
+    #anniversary-list.show {
+      display: block;
+    }
+
+    #anniversary-list li {
+      padding: 9px 12px;
+      margin-bottom: 7px;
+      background: #fff;
+      border-radius: 10px;
+      color: #806b4b;
+      font-size: 14px;
+    }
+
+    .input-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    input, select {
+      min-width: 0;
+      padding: 12px;
+      border: 2px solid #eee4f3;
+      border-radius: 12px;
+      background: #fffaff;
+      font-size: 14px;
+    }
+
+    #task-input {
+      flex: 1;
+      width: 100%;
+    }
+
+    #category-select,
+    #time-input {
+      flex: 1;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 17px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(0.97);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .add-button {
+      width: 100%;
+      background: #f6bfd3;
+      color: #70485a;
+      margin-bottom: 15px;
+    }
+
+    .sort-button {
+      background: #e5d9f5;
+      color: #66527e;
+    }
+
+    .delete-button {
+      background: #ffe0e0;
+      color: #a65c5c;
+      padding: 8px 12px;
+    }
+
+    .task-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 20px 0 12px;
+      color: #786d80;
+      font-size: 14px;
+    }
+
+    #task-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: #faf7fc;
+      overflow-wrap: anywhere;
+    }
+
+    .task-item input[type="checkbox"] {
+      accent-color: #d99fbd;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-name {
+      color: #62596a;
+      font-size: 15px;
+    }
+
+    .task-meta {
+      margin-top: 5px;
+      color: #9a8da1;
+      font-size: 12px;
+    }
+
+    .completed .task-name {
+      color: #aaa;
+      text-decoration: line-through;
+    }
+
+    .category-label {
+      display: inline-block;
+      padding: 3px 9px;
+      margin-right: 5px;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #6c6170;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 25px 10px;
+      color: #aaa0b0;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px;
+      }
+
+      .input-area {
+        flex-direction: column;
+      }
+
+      .input-area input,
+      .input-area select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>TO DOリスト</h1>
+
+    <div class="today-area">
+      <h2 id="today-title"></h2>
+      <p>今日はどんな日？</p>
+
+      <div id="anniversary"></div>
+
+      <button
+        class="anniversary-toggle"
+        id="anniversary-toggle"
+        onclick="toggleAnniversaries()"
+      >
+        ほかの記念日をみてみる ▼
+      </button>
+
+      <ul id="anniversary-list"></ul>
+    </div>
+
+    <div class="input-area">
+      <input
+        type="text"
+        id="task-input"
+        placeholder="やることを入力してね"
+      >
+
+      <select id="category-select">
+        <option value="学校">学校</option>
+        <option value="勉強">勉強</option>
+        <option value="部活">部活</option>
+        <option value="プライベート">プライベート</option>
+        <option value="その他">その他</option>
+      </select>
+
+      <input type="time" id="time-input">
+    </div>
+
+    <button class="add-button" onclick="addTask()">
+      ＋ 追加する
+    </button>
+
+    <div class="task-info">
+      <span id="task-count">残り 0件 / 全0件</span>
+      <button class="sort-button" onclick="sortTasks()">
+        時間順に並べる
+      </button>
+    </div>
+
+    <ul id="task-list"></ul>
+  </div>
+
+  <script>
+    // 背景色をランダムに変更
+    const backgroundColors = [
+      "#fff0f4",
+      "#edf5ff",
+      "#fff7df",
+      "#eff8ed",
+      "#f3edff",
+      "#fff0e5",
+      "#e9f8f5"
+    ];
+
+    document.body.style.backgroundColor =
+      backgroundColors[
+        Math.floor(Math.random() * backgroundColors.length)
+      ];
+
+    // 記念日データ
+    const anniversaries = {
+      "12-15": [
+        "年賀郵便特別扱い開始日",
+        "観光バス記念日",
+        "ザメンホフの日",
+        "コナカ・フタタの日",
+        "いちごの日",
+        "中華の日",
+        "青邨忌",
+        "どんざ忌"
+      ],
+      "12-16": [
+        "電話創業の日",
+        "紙の記念日",
+        "念仏の口止め",
+        "フリーランスの日",
+        "カビ取るデー",
+        "天赦日は開運財布の日",
+        "トロの日",
+        "十六茶の日",
+        "いい色髪の日"
+      ]
+    };
+
+    // 今日の日付と記念日を表示
+    function setToday() {
+      const today = new Date();
+      const month = today.getMonth() + 1;
+      const date = today.getDate();
+
+      document.getElementById("today-title").textContent =
+        `今日は ${month}月${date}日`;
+
+      const key =
+        String(month).padStart(2, "0") + "-" +
+        String(date).padStart(2, "0");
+
+      const todayAnniversaries = anniversaries[key];
+
+      const anniversaryElement =
+        document.getElementById("anniversary");
+
+      const anniversaryList =
+        document.getElementById("anniversary-list");
+
+      if (todayAnniversaries && todayAnniversaries.length > 0) {
+        // ランダムに1つ選ぶ
+        const randomIndex = Math.floor(
+          Math.random() * todayAnniversaries.length
+        );
+
+        anniversaryElement.textContent =
+          todayAnniversaries[randomIndex];
+
+        // 記念日を一覧表示する
+        todayAnniversaries.forEach(name => {
+          const li = document.createElement("li");
+          li.textContent = "・" + name;
+          anniversaryList.appendChild(li);
+        });
+
+      } else {
+        anniversaryElement.textContent =
+          "今日の記念日はまだ登録されていません";
+
+        document.getElementById("anniversary-toggle").style.display =
+          "none";
+      }
+    }
+
+    // 記念日一覧を開閉する
+    function toggleAnniversaries() {
+      const list =
+        document.getElementById("anniversary-list");
+
+      const button =
+        document.getElementById("anniversary-toggle");
+
+      list.classList.toggle("show");
+
+      if (list.classList.contains("show")) {
+        button.textContent = "記念日を閉じる ▲";
+      } else {
+        button.textContent = "ほかの記念日をみてみる ▼";
+      }
+    }
+
+    // カテゴリーごとの色
+    const categoryColors = {
+      "学校": "#e5efff",
+      "勉強": "#fff0d9",
+      "部活": "#e2f5e8",
+      "プライベート": "#f7e7f5",
+      "その他": "#eeeeee"
+    };
+
+    // 保存されているタスクを読み込む
+    let tasks = [];
+
+    try {
+      const savedTasks = JSON.parse(
+        localStorage.getItem("todoTasks")
+      );
+
+      if (Array.isArray(savedTasks)) {
+        tasks = savedTasks.filter(task =>
+          task &&
+          typeof task.text === "string" &&
+          typeof task.category === "string" &&
+          typeof task.time === "string" &&
+          typeof task.completed === "boolean"
+        );
+      }
+    } catch (error) {
+      tasks = [];
+    }
+
+    // タスクを追加
+    function addTask() {
+      const taskInput =
+        document.getElementById("task-input");
+
+      const categorySelect =
+        document.getElementById("category-select");
+
+      const timeInput =
+        document.getElementById("time-input");
+
+      const text = taskInput.value.trim();
+
+      if (text === "") {
+        alert("やることを入力してね！");
+        return;
+      }
+
+      tasks.push({
+        text: text,
+        category: categorySelect.value,
+        time: timeInput.value,
+        completed: false
+      });
+
+      taskInput.value = "";
+      timeInput.value = "";
+
+      saveTasks();
+      displayTasks();
+    }
+
+    // タスクを表示
+    function displayTasks() {
+      const taskList =
+        document.getElementById("task-list");
+
+      taskList.innerHTML = "";
+
+      if (tasks.length === 0) {
+        taskList.innerHTML =
+          '<li class="empty-message">やることはまだありません 🌷</li>';
+      }
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.className = "task-item";
+
+        if (task.completed) {
+          li.classList.add("completed");
+        }
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.addEventListener("change", () => {
+          tasks[index].completed = checkbox.checked;
+          saveTasks();
+          displayTasks();
+        });
+
+        const content = document.createElement("div");
+        content.className = "task-content";
+
+        const name = document.createElement("div");
+        name.className = "task-name";
+        name.textContent = task.text;
+
+        const meta = document.createElement("div");
+        meta.className = "task-meta";
+
+        const category = document.createElement("span");
+        category.className = "category-label";
+        category.textContent = task.category;
+
+        category.style.backgroundColor =
+          categoryColors[task.category] || "#eeeeee";
+
+        meta.appendChild(category);
+
+        if (task.time) {
+          meta.appendChild(
+            document.createTextNode("🕒 " + task.time)
+          );
+        }
+
+        content.appendChild(name);
+        content.appendChild(meta);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "削除";
+
+        deleteButton.addEventListener("click", () => {
+          tasks.splice(index, 1);
+          saveTasks();
+          displayTasks();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(content);
+        li.appendChild(deleteButton);
+
+        taskList.appendChild(li);
+      });
+
+      updateCount();
+    }
+
+    // 件数を更新
+    function updateCount() {
+      const total = tasks.length;
+
+      const remaining = tasks.filter(
+        task => !task.completed
+      ).length;
+
+      document.getElementById("task-count").textContent =
+        `残り ${remaining}件 / 全${total}件`;
+    }
+
+    // 時間順に並べる
+    function sortTasks() {
+      tasks.sort((a, b) => {
+        if (!a.time && !b.time) return 0;
+        if (!a.time) return 1;
+        if (!b.time) return -1;
+
+        return a.time.localeCompare(b.time);
+      });
+
+      saveTasks();
+      displayTasks();
+    }
+
+    // タスクを保存
+    function saveTasks() {
+      localStorage.setItem(
+        "todoTasks",
+        JSON.stringify(tasks)
+      );
+    }
+
+    // 最初に実行
+    setToday();
+    displayTasks();
+  </script>
+
+</body>
+</html>
